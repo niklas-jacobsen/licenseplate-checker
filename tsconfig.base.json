@@ -5,13 +5,12 @@
     "moduleResolution": "bundler",
     "lib": ["dom", "dom.iterable", "esnext"],
     "jsx": "preserve",
-    "baseUrl": ".",
     "paths": {
-      "@licenseplate-checker/shared/*": ["packages/shared/*"],
-      "@shared/*": ["packages/shared/*"],
-      "@web/*": ["apps/web/*"],
-      "@api/*": ["apps/api/*"],
-      "@routes": ["apps/api/src/routes/*"]
+      "@licenseplate-checker/shared/*": ["./packages/shared/*"],
+      "@shared/*": ["./packages/shared/*"],
+      "@web/*": ["./apps/web/*"],
+      "@api/*": ["./apps/api/*"],
+      "@routes": ["./apps/api/src/routes/*"]
     },
     "allowJs": true,
     "noEmit": true,

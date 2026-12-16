@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
-    "baseUrl": ".",
+    "types": ["bun", "node"],
     "paths": {
       "@/*": ["./*"],
       "@licenseplate-checker/shared/*": ["../../packages/shared/*"],

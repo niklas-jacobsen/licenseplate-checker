@@ -2,7 +2,7 @@
   "name": "licenseplate-checker",
   "private": true,
   "version": "1.0.0",
-  "packageManager": "bun@1.3.9",
+  "packageManager": "bun@1.4.5",
   "workspaces": ["apps/api", "apps/web", "apps/docs", "packages/shared"],
   "scripts": {
     "dev": "turbo run dev",
