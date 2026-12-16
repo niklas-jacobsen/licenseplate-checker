@@ -22,7 +22,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "turbo": "^2.11.14",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "@emnapi/wasi-threads": "^2.3.0",
