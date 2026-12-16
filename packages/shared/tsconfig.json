@@ -1,10 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./"]
     },
+    "types": ["bun"],
     "composite": true,
     "declaration": true,
     "declarationMap": true
