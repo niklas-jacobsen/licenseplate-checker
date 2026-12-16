@@ -18,16 +18,11 @@ export async function createMockClient(): Promise<PrismaClient> {
   mock.module('@prisma/client', () => ({ Prisma: {} }))
 
   const { createPrismock } = await import('prismock/build/main/lib/client')
-  // prismock's own @prisma/internals (5.22) still requires a `url` in the
-  // datasource block, which Prisma 7 moved to prisma.config.ts.
   const { getDMMF } = await import('@prisma/internals')
 
   const schema = readFileSync(
     path.resolve(import.meta.dir, 'schema.prisma'),
     'utf8',
-  ).replace(
-    /(datasource\s+\w+\s*\{)/,
-    '$1\n  url = "postgresql://mock:mock@localhost:5432/mock"',
   )
   const dmmf = await getDMMF({ datamodel: schema })
 
