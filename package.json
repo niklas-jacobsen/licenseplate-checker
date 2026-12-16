@@ -16,6 +16,9 @@
     "typecheck": "turbo run typecheck",
     "db:seed": "bun apps/api/prisma/seeding/seed.js"
   },
+  "overrides": {
+    "vite": "^6.4.6"
+  },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
     "turbo": "^2.11.13",
