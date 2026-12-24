@@ -71,6 +71,8 @@ interface Execution {
   errorNodeId?: string | null
   logs?: ExecutionLog[] | null
   check?: { cityId: string; letters: string; numbers: number } | null
+  // run for another user's request; the API leaves out its plate and logs
+  isForeign?: boolean
 }
 
 interface Workflow {
@@ -84,6 +86,8 @@ interface Workflow {
   city: { name: string }
   executions: Execution[]
 }
+
+const isTestRun = (exec: Execution) => exec.check == null && !exec.isForeign
 
 export default function WorkflowDetailPage({
   params,
@@ -355,7 +359,7 @@ export default function WorkflowDetailPage({
                     No executions recorded yet.
                   </div>
                 ) : workflow.executions.filter(
-                    (e) => !hideTestRuns || e.check != null
+                    (e) => !hideTestRuns || !isTestRun(e)
                   ).length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground">
                     No production runs yet
@@ -363,7 +367,7 @@ export default function WorkflowDetailPage({
                 ) : (
                   <div className="divide-y">
                     {workflow.executions
-                      .filter((exec) => !hideTestRuns || exec.check != null)
+                      .filter((exec) => !hideTestRuns || !isTestRun(exec))
                       .map((exec) => {
                         const isExpanded = expandedRunId === exec.id
                         const infoLogs = exec.logs?.filter(
@@ -399,6 +403,8 @@ export default function WorkflowDetailPage({
                                         {exec.check.letters}-
                                         {exec.check.numbers}
                                       </span>
+                                    ) : exec.isForeign ? (
+                                      <span>Another user's request</span>
                                     ) : (
                                       <span className="text-amber-600 font-medium">
                                         Test Run

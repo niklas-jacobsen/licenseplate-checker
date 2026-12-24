@@ -157,6 +157,12 @@ export default function SignUpPage() {
                   ) : null}
                   Create Account
                 </Button>
+                <p className="text-center text-xs text-gray-500">
+                  How we handle your data:{' '}
+                  <Link href="/privacy" className="underline">
+                    privacy policy
+                  </Link>
+                </p>
               </form>
             </Form>
           </CardContent>
