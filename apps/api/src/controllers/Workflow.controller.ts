@@ -37,7 +37,14 @@ class WorkflowController {
           take: 20,
           orderBy: { startedAt: 'desc' },
           include: {
-            check: { select: { cityId: true, letters: true, numbers: true } },
+            check: {
+              select: {
+                cityId: true,
+                letters: true,
+                numbers: true,
+                userId: true,
+              },
+            },
           },
         },
       },

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, mock } from 'bun:test'
+import { beforeEach, describe, expect, it, mock, spyOn } from 'bun:test'
 import { Hono } from 'hono'
 
 mock.module('@trigger.dev/sdk/v3', () => ({
@@ -22,6 +22,7 @@ mock.module('../middleware/auth', () => ({
 }))
 
 import { BadRequestError } from '@licenseplate-checker/shared/types'
+import { prisma } from '../../prisma/data-source'
 import { errorHandler } from '../app'
 import { createBuilderRouter } from './builder.routes'
 
@@ -29,7 +30,23 @@ const executeWorkflowMock = mock()
 
 const mockWorkflowController = {
   getById: mock(),
+  getExecution: mock(),
 } as any
+
+const findCheckSpy = spyOn(prisma.licenseplateCheck, 'findUnique')
+
+const plate = { cityId: 'HH', letters: 'QZ', numbers: 4711 }
+
+function makeRun(userId: string) {
+  return {
+    id: 'exec-1',
+    status: 'FAILED',
+    checkId: 'check-1',
+    check: { ...plate, userId },
+    logs: [{ level: 'info', message: 'Selecting option by text "QZ"' }],
+    result: { error: 'no option "QZ"', outcome: 'unavailable' },
+  }
+}
 
 function makeApp() {
   const app = new Hono()
@@ -109,12 +126,37 @@ describe('POST /builder/execute', () => {
     expect(body.error.code).toBe('WORKFLOW_NOT_PUBLISHED')
   })
 
+  it("returns 404 for another user's check", async () => {
+    const app = makeApp()
+    mockWorkflowController.getById.mockResolvedValueOnce({
+      id: 'wf-1',
+      authorId: 'test-user-id',
+    })
+    findCheckSpy.mockResolvedValueOnce({
+      ...plate,
+      userId: 'other-user-id',
+    } as any)
+
+    const res = await app.request('/builder/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workflowId: 'wf-1', checkId: 'check-1' }),
+    })
+
+    expect(res.status).toBe(404)
+    expect(executeWorkflowMock).not.toHaveBeenCalled()
+  })
+
   it('triggers execution and returns 202', async () => {
     const app = makeApp()
     mockWorkflowController.getById.mockResolvedValueOnce({
       id: 'wf-1',
       authorId: 'test-user-id',
     })
+    findCheckSpy.mockResolvedValueOnce({
+      ...plate,
+      userId: 'test-user-id',
+    } as any)
     executeWorkflowMock.mockResolvedValueOnce({
       executionId: 'exec-1',
       triggerRunId: 'run-abc123',
@@ -138,4 +180,51 @@ describe('POST /builder/execute', () => {
       expect.objectContaining({})
     )
   })
+})
+
+describe("runs for other users' requests", () => {
+  const read = {
+    workflow: async (userId: string) => {
+      mockWorkflowController.getById.mockResolvedValueOnce({
+        id: 'wf-1',
+        authorId: 'test-user-id',
+        executions: [makeRun(userId)],
+      })
+      const res = await makeApp().request('/builder/workflow/wf-1')
+      return (await res.json()).workflow.executions[0]
+    },
+    execution: async (userId: string) => {
+      mockWorkflowController.getExecution.mockResolvedValueOnce({
+        ...makeRun(userId),
+        workflow: { authorId: 'test-user-id' },
+      })
+      const res = await makeApp().request('/builder/execution/exec-1')
+      return (await res.json()).execution
+    },
+  }
+
+  for (const [name, readRun] of Object.entries(read)) {
+    it(`hides the plate, user and logs from the author (${name})`, async () => {
+      const run = await readRun('other-user-id')
+      expect(run).toMatchObject({
+        id: 'exec-1',
+        status: 'FAILED',
+        isForeign: true,
+        check: null,
+        logs: null,
+        result: { outcome: 'unavailable' },
+      })
+      const text = JSON.stringify(run)
+      for (const secret of ['QZ', '4711', 'other-user-id', 'check-1']) {
+        expect(text).not.toContain(secret)
+      }
+    })
+
+    it(`keeps them for the author's own requests (${name})`, async () => {
+      const run = await readRun('test-user-id')
+      expect(run.isForeign).toBe(false)
+      expect(run.check).toMatchObject(plate)
+      expect(run.logs).toHaveLength(1)
+    })
+  }
 })

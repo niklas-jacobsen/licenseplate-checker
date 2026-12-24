@@ -104,9 +104,13 @@ class LicenseplateCheckController {
   }
 
   async deleteCheck(id: string) {
-    return prisma.licenseplateCheck.delete({
-      where: { id },
-    })
+    // Runs would otherwise stay with the workflow, unlinked, and its author
+    // could read the plate in their logs.
+    const [, check] = await prisma.$transaction([
+      prisma.workflowExecution.deleteMany({ where: { checkId: id } }),
+      prisma.licenseplateCheck.delete({ where: { id } }),
+    ])
+    return check
   }
 }
 

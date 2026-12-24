@@ -25,6 +25,7 @@ import { compileGraphToIr as defaultCompileGraphToIr } from '../builder/compiler
 import { validateGraph as defaultValidateGraph } from '../builder/validate/validateGraph'
 import WorkflowController from '../controllers/Workflow.controller'
 import auth from '../middleware/auth'
+import { hideForeignRunData } from '../utils/hideForeignRunData'
 import { requireParam } from '../utils/requireParam'
 import {
   buildVariableContext,
@@ -140,11 +141,12 @@ export const createBuilderRouter = (
     if (checkId) {
       const check = await prisma.licenseplateCheck.findUnique({
         where: { id: checkId },
-        select: { cityId: true, letters: true, numbers: true },
+        select: { cityId: true, letters: true, numbers: true, userId: true },
       })
-      if (check) {
-        variables = buildVariableContext(check)
+      if (!check || check.userId !== user.id) {
+        throw new NotFoundError('Check not found', 'CHECK_NOT_FOUND')
       }
+      variables = buildVariableContext(check)
     }
 
     const result = await executeWorkflowForCheck(
@@ -348,7 +350,14 @@ export const createBuilderRouter = (
     const id = requireParam(c.req.param('id'), 'id')
     const workflow = await getOwnedWorkflow(id, user.id)
 
-    return c.json({ workflow })
+    return c.json({
+      workflow: {
+        ...workflow,
+        executions: workflow.executions.map((execution) =>
+          hideForeignRunData(execution, user.id)
+        ),
+      },
+    })
   })
 
   router.put('/workflow/:id', auth, async (c) => {
@@ -517,7 +526,7 @@ export const createBuilderRouter = (
       throw new NotFoundError('Execution not found', 'EXECUTION_NOT_FOUND')
     }
 
-    return c.json({ execution })
+    return c.json({ execution: hideForeignRunData(execution, user.id) })
   })
 
   return router
