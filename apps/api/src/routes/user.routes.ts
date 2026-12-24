@@ -88,7 +88,6 @@ userRouter.put(
       if (!updatedUser) {
         return c.json({ error: 'User not found' }, 404)
       }
-      console.log(updatedUser)
       const { password, birthdate, salutation, createdAt, ...safeUser } =
         updatedUser
       return c.json(safeUser, 200)

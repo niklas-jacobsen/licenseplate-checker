@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import {
   Clock,
@@ -12,6 +11,7 @@ import {
 import LandingNav from '@/components/landing/landing-nav'
 import WorkflowAnimation from '@/components/landing/workflow-animation'
 import animationStyles from '@/components/landing/workflow-animation.module.css'
+import SiteFooter from '@/components/site-footer'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -37,12 +37,6 @@ const nodeTypes: { icon: LucideIcon; label: string; body: string }[] = [
   { icon: MousePointerClick, label: 'Click', body: 'Press a button or link' },
   { icon: Clock, label: 'Wait', body: 'Give a slow page time' },
   { icon: GitBranch, label: 'Conditional', body: 'Branch on what the page shows' },
-]
-
-const footerLinks = [
-  { href: 'https://docs.lp-checker.com', label: 'Docs' },
-  { href: 'https://api.lp-checker.com/docs', label: 'API' },
-  { href: 'https://github.com/niklas-jacobsen/licenseplate-checker', label: 'GitHub' },
 ]
 
 export default function LandingPage() {
@@ -119,18 +113,7 @@ export default function LandingPage() {
         </ul>
       </section>
 
-      <footer className="border-t bg-white">
-        <div className="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground">
-          <Image src="/logotype.svg" alt="Licenseplate Checker" width={70} height={30} />
-          <nav aria-label="Footer" className="flex flex-wrap gap-5">
-            {footerLinks.map((link) => (
-              <a key={link.href} href={link.href} className="hover:text-foreground">
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   )
 }
